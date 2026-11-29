@@ -29,7 +29,9 @@ rmdir "$work/backend"
 rm -rf "$work/tests" "$work/.env" "$work/.venv" "$work/pyproject.toml" "$work/uv.lock" "$work/docker-entrypoint.sh" "$work/docker"
 cp -r "$root/frontend/dist" "$work/static"
 
-(cd "$root/backend" && uv export --frozen --no-dev --no-hashes --no-emit-project --quiet) > "$work/requirements.txt"
+# Direct dependencies with ranges (not the exact lockfile pins): the Space installs gradio and
+# its extras alongside, and exact pins (e.g. pydantic) conflict with them.
+python "$root/scripts/hf_requirements.py" "$root/backend/pyproject.toml" > "$work/requirements.txt"
 
 cat > "$work/space_main.py" <<'EOF'
 """Hugging Face Space entry point: migrate, then serve API + SPA on port 7860."""
