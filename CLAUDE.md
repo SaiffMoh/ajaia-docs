@@ -38,6 +38,9 @@ cd frontend && npm install && npm run dev             # http://localhost:5280
 cd frontend && npm run build && npx tsc --noEmit
 docker compose up --build                             # full stack in one image on :8200
 ```
+- **Adding a frontend dependency on Windows:** the Windows npm drops an optional peer (`@floating-ui/dom`) that Linux `npm ci` requires, which breaks CI and the Docker build. Regenerate the lockfile in Linux:
+  `docker run --rm -v "<frontend dir>:/w" -w /w node:24-alpine npm install --package-lock-only --ignore-scripts`
+
 _Whoever changes a command updates it here._
 
 ## Skills (vendored in `.claude/skills/`, git-ignored; sources in its README)
