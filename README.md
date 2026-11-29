@@ -4,7 +4,7 @@
 
 A lightweight collaborative document editor: write rich-text documents, import files, share them with teammates as **viewers** or **editors**, group them in shared **projects**, and see who else is in the document.
 
-**Live app:** https://ajaiadocs-paapo1lb.back4.app  (free container hosting; a scheduled health ping keeps it awake, but if it was idle the first request can take a few seconds)
+**Live app:** https://ajaia-docs-pink-theta.vercel.app (Vercel, always on)  ·  backup: https://ajaiadocs-paapo1lb.back4.app (same Docker image on a free container host)
 
 | Demo account | Password | Set up to show |
 |---|---|---|

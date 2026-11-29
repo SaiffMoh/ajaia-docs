@@ -6,11 +6,12 @@
 
 | What | Where |
 |---|---|
-| Live app | https://ajaiadocs-paapo1lb.back4.app |
+| Live app | https://ajaia-docs-pink-theta.vercel.app (primary, always on) |
+| Backup deployment | https://ajaiadocs-paapo1lb.back4.app (same Docker image; may take a few seconds to wake) |
 | Source code | https://github.com/SaiffMoh/ajaia-docs (also in this Drive folder) |
 | Walkthrough video | see `VIDEO_URL.txt` |
 
-The app runs on free hosting. A scheduled health ping keeps it awake; if it was idle, the first request can take a few seconds.
+Both deployments use the same Neon database, so accounts and documents are identical on either URL.
 
 ## Test accounts
 
