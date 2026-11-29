@@ -30,7 +30,7 @@ This is the setup I use on client projects:
 
 - **Parallel build from contracts.** The core backend (≈1,000 lines, 35 tests) landed in about 11 minutes, and frontend/backend integration passed on the first real run. In total: ~5,300 lines of app code, 159 backend tests and 8 browser journeys in one afternoon.
 - **Research that changed decisions:**
-  - Render's free tier has no disk and its Postgres expires, so the database went to Neon and uploads became documents.
+  - Free container hosts have no persistent disk and Render's free Postgres expires, so the database went to Neon and uploads became documents.
   - Tiptap v3 bundles Underline.
   - mammoth output isn't sanitized, so all HTML goes through a server-side allowlist.
   - The Groq account's real model list made the planned Llama model unusable.

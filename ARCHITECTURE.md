@@ -33,7 +33,7 @@ Browser ── React SPA (Vite, Tiptap) ──┐
 | Backend | FastAPI, SQLAlchemy 2 async, Alembic, Pydantic v2 | Strict layering, migrations in git |
 | Storage | PostgreSQL | Relational sharing data, atomic conditional updates, unique constraints, DB clock |
 | AI | OpenAI-compatible HTTP to OpenRouter (free router) and Groq | Free tiers, provider fallback, no vendor SDK lock-in |
-| Deploy | One image on Render free + Neon free Postgres | Reviewers pay nothing; same image locally and in prod |
+| Deploy | One image on Back4app (free container) + a Vercel serverless variant; Neon free Postgres | Reviewers pay nothing; same image locally and in prod; hosts are swappable (ADR-0001) |
 
 ## Key decisions
 

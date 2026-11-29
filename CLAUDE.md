@@ -23,7 +23,7 @@ The machine runs other projects on the default ports, so this project uses its o
 `alice@`, `bob@`, `carol@ajaia.test`, password `Password123!`. Seeded only when `SEED_DEMO=true`. Signup needs `INVITE_CODE` (local: `ajaia-review-2026`).
 
 ## Optional env
-AI assist: `OPENROUTER_API_KEY`, `GROQ_API_KEY` (+ `*_MODEL`, `AI_*` limits). Keys live only in `backend/.env` (git-ignored) and Render env. Live AI calls in development: one per provider, everything else uses the mocked transport.
+AI assist: `OPENROUTER_API_KEY`, `GROQ_API_KEY` (+ `*_MODEL`, `AI_*` limits). Keys live only in `backend/.env` (git-ignored) and the hosting dashboard's env vars. Live AI calls in development: one per provider, everything else uses the mocked transport.
 
 ## Commands
 ```

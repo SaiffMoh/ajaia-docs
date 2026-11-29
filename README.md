@@ -91,13 +91,19 @@ cd e2e && npm install && npx playwright install chromium && npx playwright test
 
 ## Deploy
 
-One Docker image serves both the API and the built frontend. It runs on a Render free web service with Neon free Postgres ([ADR-0001](docs/decisions/0001-single-image-render-neon.md)).
+One Docker image serves both the API and the built frontend; the database is Neon free Postgres. The app only needs env vars, so it moves between hosts without code changes ([ADR-0001](docs/decisions/0001-single-image-render-neon.md)).
 
-1. Create a Neon project and copy the connection string.
-2. On Render: **New → Blueprint**, select this repo (`render.yaml` is picked up).
-3. Paste the Neon string as `DATABASE_URL`, and optionally `OPENROUTER_API_KEY` / `GROQ_API_KEY`. `JWT_SECRET` is generated; `APP_ENV=prod` refuses to start without a strong secret.
+**Container host (live: Back4app Containers, free, no card)**
+1. New app → deploy from GitHub → this repo, root `./`, port `8200` (the `Dockerfile` is picked up).
+2. Env vars: `DATABASE_URL` (Neon), `JWT_SECRET` (≥ 32 random bytes), `APP_ENV=prod`, `INVITE_CODE`, `SEED_DEMO=true`, optionally `OPENROUTER_API_KEY` / `GROQ_API_KEY` (+ `OPENROUTER_MODEL=openrouter/free`, `GROQ_MODEL=openai/gpt-oss-20b`).
+3. On start the container runs `alembic upgrade head`, seeds demo data idempotently and starts uvicorn. `APP_ENV=prod` refuses to start with a weak `JWT_SECRET`.
 
-On start the container runs `alembic upgrade head`, seeds the demo data and starts the server.
+`render.yaml` (Render Blueprint) and `scripts/deploy_hf.sh` (Hugging Face Space) are kept for hosts that offer free containers on your account.
+
+**Serverless (Vercel, free, never sleeps)**
+`vercel.json` builds `frontend/` to the CDN and runs `api/index.py` (the same FastAPI app) as a Python function. Set the same env vars with `SEED_DEMO=false`; run `alembic upgrade head` against Neon from your machine or CI, since migrations don't run at cold start. On Vercel the DB pool is disabled (`NullPool`) and uploads are capped at 4 MB (Vercel's 4.5 MB body limit).
+
+**Keep-alive:** `.github/workflows/keepalive.yml` pings `/api/health` every 10 minutes so the free container doesn't sleep during review.
 
 ## Project layout
 
