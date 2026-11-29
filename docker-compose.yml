@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ajaia
+      POSTGRES_PASSWORD: ajaia
+      POSTGRES_DB: ajaia
+    ports:
+      - "5462:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ajaia -d ajaia"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://ajaia:ajaia@db:5432/ajaia
+      JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-secret-change-me-in-prod}
+      SEED_DEMO: "true"
+      PORT: "8200"
+    ports:
+      - "8200:8200"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

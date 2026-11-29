@@ -1,0 +1,19 @@
+# Render Blueprint: one free Docker web service. Postgres is external (Neon free tier),
+# because Render's free Postgres expires after 30 days and free services have no persistent disk.
+services:
+  - type: web
+    name: ajaia-docs
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false # paste the Neon connection string in the dashboard
+      - key: JWT_SECRET
+        generateValue: true
+      - key: APP_ENV
+        value: prod # refuses to start with a missing/weak JWT_SECRET
+      - key: SEED_DEMO
+        value: "true"
