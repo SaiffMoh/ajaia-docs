@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { api, friendlyError } from "../lib/api";
 import type { Document } from "../lib/types";
 
-export default function ImportButton({ onImported }: { onImported: (d: Document) => void }) {
+export default function ImportButton({ onImported, projectId }: { onImported: (d: Document) => void; projectId?: number }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -12,7 +12,7 @@ export default function ImportButton({ onImported }: { onImported: (d: Document)
     setBusy(true);
     setError(null);
     try {
-      onImported(await api.importDoc(file));
+      onImported(await api.importDoc(file, projectId));
     } catch (e) {
       setError(friendlyError(e));
     } finally {

@@ -62,3 +62,59 @@ class ImportFailed(AppError):
 
 class CannotShareWithSelf(AppError):
     status_code, code, message = 422, "CANNOT_SHARE_WITH_SELF", "You already own this document"
+
+
+class AINotConfigured(AppError):
+    status_code, code, message = 503, "AI_NOT_CONFIGURED", "AI features are not configured"
+
+
+class AIUnavailable(AppError):
+    status_code, code, message = (
+        503,
+        "AI_UNAVAILABLE",
+        "AI assist is temporarily unavailable (provider limits or credits). Your document is unaffected.",
+    )
+
+
+class AIRateLimited(AppError):
+    status_code, code, message = 429, "AI_RATE_LIMITED", "Too many AI requests. Please wait a minute and try again."
+
+
+class AIInputTooLarge(AppError):
+    status_code, code, message = 413, "AI_INPUT_TOO_LARGE", "The text is too long for AI assist"
+
+
+class VersionNotFound(AppError):
+    status_code, code, message = 404, "VERSION_NOT_FOUND", "Version not found"
+
+
+class ProjectNotFound(AppError):
+    status_code, code, message = 404, "PROJECT_NOT_FOUND", "Project not found"
+
+
+class MemberNotFound(AppError):
+    status_code, code, message = 404, "MEMBER_NOT_FOUND", "That user is not a member of this project"
+
+
+class SignupDisabled(AppError):
+    status_code, code, message = 403, "SIGNUP_DISABLED", "Sign-up is not enabled on this server"
+
+
+class InvalidInviteCode(AppError):
+    status_code, code, message = 403, "INVALID_INVITE_CODE", "That invite code is not valid"
+
+
+class WeakPassword(AppError):
+    status_code, code, message = (
+        422,
+        "WEAK_PASSWORD",
+        "Password must be at least 10 characters and contain a letter and a digit",
+    )
+
+
+class EmailTaken(AppError):
+    status_code, code, message = 409, "EMAIL_TAKEN", "An account with that email already exists"
+
+
+class RateLimited(AppError):
+    status_code, code, message = 429, "RATE_LIMITED", "Too many attempts. Please wait and try again."

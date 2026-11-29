@@ -15,6 +15,7 @@ from app.core.config import MAX_DOCX_UNCOMPRESSED_BYTES, MAX_UPLOAD_BYTES
 from app.core.errors import EmptyFile, FileTooLarge, ImportFailed, UnsupportedFileType
 from app.models import User
 from app.schemas.document import DocumentOut
+from app.services import access
 from app.services.documents import create_document
 
 SUPPORTED_EXTENSIONS = {".txt", ".md", ".docx"}
@@ -84,12 +85,15 @@ def convert(extension: str, data: bytes) -> str:
 
 
 async def import_file(
-    session: AsyncSession, user: User, filename: str | None, file: AsyncReadable
+    session: AsyncSession, user: User, filename: str | None, file: AsyncReadable, project_id: int | None = None
 ) -> DocumentOut:
     name = PurePath(filename or "").name
     extension = PurePath(name).suffix.lower()
     if extension not in SUPPORTED_EXTENSIONS:
         raise UnsupportedFileType(details={"extension": extension, "supported": sorted(SUPPORTED_EXTENSIONS)})
+
+    if project_id is not None:  # fail fast before reading/converting; create_document re-checks
+        await access.require_project_write(session, project_id, user)
 
     data = await read_limited(file)
     if not data.strip():
@@ -98,4 +102,4 @@ async def import_file(
     content_html = await run_in_threadpool(convert, extension, data)
     if not content_html.strip():
         raise ImportFailed("The file has no readable content")
-    return await create_document(session, user, PurePath(name).stem, content_html)
+    return await create_document(session, user, PurePath(name).stem, content_html, project_id=project_id)

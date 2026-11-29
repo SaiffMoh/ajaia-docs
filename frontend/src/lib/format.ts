@@ -58,17 +58,27 @@ export function htmlToMarkdown(html: string): string {
       case "blockquote":
         return Array.from(n.children).map((c) => block(c)).join("").trimEnd().split("\n")
           .map((l) => `> ${l}`.trimEnd()).join("\n") + "\n\n";
+      case "table": {
+        const rows = Array.from(n.querySelectorAll("tr")).map((tr) =>
+          Array.from(tr.children).map((c) => Array.from(c.childNodes).map(inline).join("").replace(/\s*\n\s*/g, " ").replace(/\|/g, "\\|").trim()));
+        if (!rows.length) return "";
+        const w = Math.max(...rows.map((r) => r.length));
+        const fmt = (r: string[]) => `| ${Array.from({ length: w }, (_, i) => r[i] ?? "").join(" | ")} |`;
+        return [fmt(rows[0]), `| ${Array(w).fill("---").join(" | ")} |`, ...rows.slice(1).map(fmt)].join("\n") + "\n\n";
+      }
       case "ul": case "ol": {
         let i = 0;
         const items = Array.from(n.children).filter((c) => c.tagName.toLowerCase() === "li").map((li) => {
           i++;
-          const marker = tag === "ul" ? "-" : `${i}.`;
+          const isTask = li.hasAttribute("data-checked");
+          const marker = (tag === "ul" ? "-" : `${i}.`) + (isTask ? (li.getAttribute("data-checked") === "true" ? " [x]" : " [ ]") : "");
           const parts: string[] = [];
           const nested: string[] = [];
           Array.from(li.childNodes).forEach((c) => {
             const t = c instanceof HTMLElement ? c.tagName.toLowerCase() : "";
             if (t === "ul" || t === "ol") nested.push(block(c as Element, indent + "  ").trimEnd());
-            else if (t === "p") parts.push(Array.from(c.childNodes).map(inline).join(""));
+            else if (t === "label") { /* task checkbox */ }
+            else if (t === "p" || t === "div") parts.push(Array.from(c.childNodes).map(inline).join(""));
             else parts.push(inline(c));
           });
           return `${indent}${marker} ${parts.join(" ").trim()}` + (nested.length ? "\n" + nested.join("\n") : "");

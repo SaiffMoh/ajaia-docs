@@ -9,6 +9,9 @@ os.environ["DATABASE_URL"] = os.environ.get(
 )
 os.environ["SEED_DEMO"] = "false"
 os.environ.setdefault("JWT_SECRET", "test-secret-that-is-at-least-32-bytes-long")
+# Every fixture logs in from the same test IP; real limits are exercised in test_signup.py.
+os.environ["LOGIN_RATE_LIMIT_PER_MINUTE"] = "1000000"
+os.environ["REGISTER_RATE_LIMIT_PER_10_MINUTES"] = "1000000"
 
 import pytest  # noqa: E402
 from httpx import ASGITransport, AsyncClient  # noqa: E402

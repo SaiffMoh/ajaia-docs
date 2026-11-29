@@ -1,8 +1,12 @@
 import type { Editor } from "@tiptap/react";
 import { useEditorState } from "@tiptap/react";
 import {
-  Bold, Heading1, Heading2, Heading3, Italic, List, ListOrdered, Pilcrow, Redo2, Underline, Undo2, type LucideIcon,
+  AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Code2, Heading1, Heading2, Heading3, Highlighter, Italic, List,
+  ListChecks, ListOrdered, Minus, Pilcrow, Quote, Redo2, Underline, Undo2, type LucideIcon,
 } from "lucide-react";
+import { FONT_FAMILIES, FONT_SIZES } from "../lib/editorExtensions";
+import LinkButton from "./toolbar/LinkButton";
+import TableMenu from "./toolbar/TableMenu";
 
 interface Btn {
   label: string;
@@ -35,7 +39,23 @@ const groups: Btn[][] = [
     { label: "Bullet list", shortcut: `${mod}Shift+8`, icon: List, run: (e) => e.chain().focus().toggleBulletList().run(), active: (e) => e.isActive("bulletList") },
     { label: "Numbered list", shortcut: `${mod}Shift+7`, icon: ListOrdered, run: (e) => e.chain().focus().toggleOrderedList().run(), active: (e) => e.isActive("orderedList") },
   ],
+  [
+    { label: "Align left", shortcut: `${mod}Shift+L`, icon: AlignLeft, run: (e) => e.chain().focus().setTextAlign("left").run(), active: (e) => e.isActive({ textAlign: "left" }) },
+    { label: "Align center", shortcut: `${mod}Shift+E`, icon: AlignCenter, run: (e) => e.chain().focus().setTextAlign("center").run(), active: (e) => e.isActive({ textAlign: "center" }) },
+    { label: "Align right", shortcut: `${mod}Shift+R`, icon: AlignRight, run: (e) => e.chain().focus().setTextAlign("right").run(), active: (e) => e.isActive({ textAlign: "right" }) },
+    { label: "Justify", shortcut: `${mod}Shift+J`, icon: AlignJustify, run: (e) => e.chain().focus().setTextAlign("justify").run(), active: (e) => e.isActive({ textAlign: "justify" }) },
+  ],
+  [
+    { label: "Highlight", shortcut: `${mod}Shift+H`, icon: Highlighter, run: (e) => e.chain().focus().toggleHighlight().run(), active: (e) => e.isActive("highlight") },
+    { label: "Checklist", shortcut: `${mod}Shift+9`, icon: ListChecks, run: (e) => e.chain().focus().toggleTaskList().run(), active: (e) => e.isActive("taskList") },
+    { label: "Quote", shortcut: `${mod}Shift+B`, icon: Quote, run: (e) => e.chain().focus().toggleBlockquote().run(), active: (e) => e.isActive("blockquote") },
+    { label: "Code block", shortcut: `${mod}Alt+C`, icon: Code2, run: (e) => e.chain().focus().toggleCodeBlock().run(), active: (e) => e.isActive("codeBlock") },
+    { label: "Divider", icon: Minus, run: (e) => e.chain().focus().setHorizontalRule().run() },
+  ],
 ];
+
+const sel = "h-8 shrink-0 rounded-md border border-line bg-paper px-1.5 text-sm text-ink hover:bg-hover";
+const sep = <span aria-hidden="true" className="mx-1.5 h-5 w-px shrink-0 bg-line" />;
 
 export default function Toolbar({ editor }: { editor: Editor }) {
   // Re-render on selection / content changes so active states stay accurate.
@@ -68,6 +88,26 @@ export default function Toolbar({ editor }: { editor: Editor }) {
           })}
         </div>
       ))}
+      {sep}
+      <select
+        aria-label="Font" title="Font" className={sel}
+        value={FONT_FAMILIES.find((f) => f.value === editor.getAttributes("textStyle").fontFamily)?.value ?? ""}
+        onChange={(ev) => { const v = ev.target.value; (v ? editor.chain().focus().setFontFamily(v) : editor.chain().focus().unsetFontFamily()).run(); }}
+      >
+        <option value="">Font</option>
+        {FONT_FAMILIES.map((f) => <option key={f.label} value={f.value}>{f.label}</option>)}
+      </select>
+      <select
+        aria-label="Size" title="Size" className={sel}
+        value={FONT_SIZES.find((n) => `${n}px` === editor.getAttributes("textStyle").fontSize)?.toString() ?? ""}
+        onChange={(ev) => { const v = ev.target.value; (v ? editor.chain().focus().setFontSize(`${v}px`) : editor.chain().focus().unsetFontSize()).run(); }}
+      >
+        <option value="">Size</option>
+        {FONT_SIZES.map((n) => <option key={n} value={n}>{n}</option>)}
+      </select>
+      {sep}
+      <LinkButton editor={editor} />
+      <TableMenu editor={editor} />
     </div>
   );
 }

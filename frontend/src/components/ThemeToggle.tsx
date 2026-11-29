@@ -7,7 +7,7 @@ function current(): "light" | "dark" {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-export default function ThemeToggle() {
+export default function ThemeToggle({ menu = false }: { menu?: boolean }) {
   const [theme, setTheme] = useState<"light" | "dark">(current);
   function toggle() {
     const next = theme === "dark" ? "light" : "dark";
@@ -15,15 +15,20 @@ export default function ThemeToggle() {
     try { localStorage.setItem("ajaia.theme", next); } catch { /* ignore */ }
     setTheme(next);
   }
+  const Icon = theme === "dark" ? Sun : Moon;
   return (
     <button
       type="button"
+      role={menu ? "menuitem" : undefined}
       onClick={toggle}
       aria-label="Toggle theme"
       title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-      className="grid h-8 w-8 place-items-center rounded-md text-muted hover:bg-hover hover:text-ink"
+      className={menu
+        ? "flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-hover"
+        : "grid h-8 w-8 place-items-center rounded-md text-muted hover:bg-hover hover:text-ink"}
     >
-      {theme === "dark" ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
+      <Icon size={16} aria-hidden="true" className={menu ? "text-muted" : undefined} />
+      {menu && <span aria-hidden="true">{theme === "dark" ? "Light theme" : "Dark theme"}</span>}
     </button>
   );
 }

@@ -1,4 +1,4 @@
-import type { DocList, Document, LoginResponse, Share, ShareRole, User } from "./types";
+import type { ProjectDetail, ProjectMember, ProjectSummary, AiAssistRequest, AiAssistResponse, AiStatus, PresenceInfo, PresenceState, VersionDetail, VersionSummary, DocList, Document, LoginResponse, Share, ShareRole, User } from "./types";
 
 const TOKEN_KEY = "ajaia.token";
 const USER_KEY = "ajaia.user";
@@ -31,7 +31,7 @@ export class ApiError extends Error {
   get isNetwork() { return this.status === 0; }
 }
 
-async function request<T>(method: string, path: string, body?: unknown, isForm = false): Promise<T> {
+async function request<T>(method: string, path: string, body?: unknown, isForm = false, signal?: AbortSignal): Promise<T> {
   const headers: Record<string, string> = {};
   const token = session.token;
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -42,7 +42,7 @@ async function request<T>(method: string, path: string, body?: unknown, isForm =
   }
   let res: Response;
   try {
-    res = await fetch(`/api${path}`, { method, headers, body: payload });
+    res = await fetch(`/api${path}`, { method, headers, body: payload, signal });
   } catch {
     throw new ApiError(0, "NETWORK_ERROR", "Can't reach the server. Check your connection.");
   }
@@ -62,23 +62,44 @@ async function request<T>(method: string, path: string, body?: unknown, isForm =
 }
 
 export const api = {
+  aiStatus: () => request<AiStatus>("GET", "/ai/status"),
+  aiAssist: (body: AiAssistRequest, signal?: AbortSignal) => request<AiAssistResponse>("POST", "/ai/assist", body, false, signal),
+  authConfig: () => request<{ signup_enabled: boolean }>("GET", "/auth/config"),
+  register: (body: { name: string; email: string; password: string; invite_code: string }) =>
+    request<LoginResponse>("POST", "/auth/register", body),
   login: (email: string, password: string) => request<LoginResponse>("POST", "/auth/login", { email, password }),
   me: () => request<User>("GET", "/auth/me"),
   users: () => request<User[]>("GET", "/users"),
   listDocs: () => request<DocList>("GET", "/documents"),
-  createDoc: (title?: string) => request<Document>("POST", "/documents", title ? { title } : {}),
+  createDoc: (title?: string, projectId?: number) =>
+    request<Document>("POST", "/documents", { ...(title ? { title } : {}), ...(projectId ? { project_id: projectId } : {}) }),
   getDoc: (id: number) => request<Document>("GET", `/documents/${id}`),
   patchDoc: (id: number, body: { version: number; title?: string; content_html?: string }) =>
     request<Document>("PATCH", `/documents/${id}`, body),
   deleteDoc: (id: number) => request<void>("DELETE", `/documents/${id}`),
-  importDoc: (file: File) => {
+  importDoc: (file: File, projectId?: number) => {
     const fd = new FormData();
     fd.append("file", file);
+    if (projectId) fd.append("project_id", String(projectId));
     return request<Document>("POST", "/documents/import", fd, true);
   },
   listShares: (id: number) => request<Share[]>("GET", `/documents/${id}/shares`),
   addShare: (id: number, email: string, role: ShareRole) => request<Share>("POST", `/documents/${id}/shares`, { email, role }),
+  listProjects: () => request<ProjectSummary[]>("GET", "/projects"),
+  createProject: (name: string) => request<ProjectSummary>("POST", "/projects", { name }),
+  getProject: (id: number) => request<ProjectDetail>("GET", `/projects/${id}`),
+  renameProject: (id: number, name: string) => request<ProjectSummary>("PATCH", `/projects/${id}`, { name }),
+  deleteProject: (id: number) => request<void>("DELETE", `/projects/${id}`),
+  addProjectMember: (id: number, email: string, role: ShareRole) => request<ProjectMember>("POST", `/projects/${id}/members`, { email, role }),
+  removeProjectMember: (id: number, userId: number) => request<void>("DELETE", `/projects/${id}/members/${userId}`),
+  moveDoc: (id: number, projectId: number | null) => request<Document>("PUT", `/documents/${id}/project`, { project_id: projectId }),
   removeShare: (id: number, userId: number) => request<void>("DELETE", `/documents/${id}/shares/${userId}`),
+  heartbeat: (id: number, state: PresenceState) => request<PresenceInfo>("POST", `/documents/${id}/presence`, { state }),
+  leavePresence: (id: number) => request<void>("DELETE", `/documents/${id}/presence`),
+  listVersions: (id: number) => request<VersionSummary[]>("GET", `/documents/${id}/versions`),
+  getVersion: (id: number, vid: number) => request<VersionDetail>("GET", `/documents/${id}/versions/${vid}`),
+  restoreVersion: (id: number, vid: number, version: number) =>
+    request<Document>("POST", `/documents/${id}/versions/${vid}/restore`, { version }),
 };
 
 export function friendlyError(e: unknown): string {
@@ -91,9 +112,19 @@ export function friendlyError(e: unknown): string {
     case "USER_NOT_FOUND": return "No user with that email address.";
     case "CANNOT_SHARE_WITH_SELF": return "You already own this document.";
     case "FORBIDDEN": return "You don't have permission to do that.";
+    case "PROJECT_NOT_FOUND": return "Project not found.";
     case "DOCUMENT_NOT_FOUND": return "Document not found.";
     case "INVALID_CREDENTIALS": return "Incorrect email or password.";
     case "CONTENT_TOO_LARGE": return "This document is too large to save.";
+    case "INVALID_INVITE_CODE": return "That invite code isn't valid.";
+    case "SIGNUP_DISABLED": return "Sign-up is currently closed.";
+    case "WEAK_PASSWORD": return "Password needs at least 10 characters, with a letter and a number.";
+    case "EMAIL_TAKEN": return "An account with that email already exists.";
+    case "VALIDATION_ERROR": return "Please check the fields and try again.";
+    case "RATE_LIMITED": {
+      const s = Number(e.details.retry_after_seconds);
+      return Number.isFinite(s) && s > 0 ? `Too many attempts. Try again in ${s} second${s === 1 ? "" : "s"}.` : "Too many attempts. Please wait a moment and try again.";
+    }
     default:
       if (e.status === 415) return "That file type isn't supported. Use .txt, .md or .docx.";
       if (e.status === 413) return "That file is larger than 5 MB.";

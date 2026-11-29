@@ -50,7 +50,8 @@ async def test_revoke_removes_access(client, alice, carol):
     carol_id = (await client.get("/api/auth/me", headers=carol)).json()["id"]
     assert (await client.delete(f"/api/documents/{doc_id}/shares/{carol_id}", headers=alice)).status_code == 204
     assert (await client.get(f"/api/documents/{doc_id}", headers=carol)).status_code == 404
-    assert (await client.get("/api/documents", headers=carol)).json()["shared"] == []
+    shared_titles = {d["title"] for d in (await client.get("/api/documents", headers=carol)).json()["shared"]}
+    assert Q3 not in shared_titles
     assert (await client.delete(f"/api/documents/{doc_id}/shares/{carol_id}", headers=alice)).status_code == 404
 
 

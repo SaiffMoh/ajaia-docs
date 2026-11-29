@@ -13,6 +13,10 @@ from app.core.config import MAX_UPLOAD_BYTES, get_settings
 from app.core.errors import AppError, FileTooLarge
 from app.database import SessionLocal
 from app.routers import auth, documents, shares, users
+from app.routers import ai as ai_router
+from app.routers import presence as presence_router
+from app.routers import versions as versions_router
+from app.routers import projects as projects_router
 from app.services.seed import seed_demo
 
 logger = logging.getLogger("ajaia")
@@ -103,6 +107,10 @@ async def health() -> dict:
 
 for module in (auth, users, documents, shares):
     api.include_router(module.router)
+api.include_router(ai_router.router)
+api.include_router(presence_router.router)
+api.include_router(versions_router.router)
+api.include_router(projects_router.router)
 app.include_router(api)
 
 

@@ -1,7 +1,7 @@
 import ThemeToggle from "../components/ThemeToggle";
-import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
-import { friendlyError } from "../lib/api";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { api, friendlyError } from "../lib/api";
 import { useAuth } from "../lib/auth";
 
 const DEMO = [
@@ -17,6 +17,13 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [signupEnabled, setSignupEnabled] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    api.authConfig().then((c) => { if (alive) setSignupEnabled(c.signup_enabled); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -53,6 +60,11 @@ export default function LoginPage() {
             {busy ? "Signing in…" : "Sign in"}
           </button>
         </form>
+        {signupEnabled && (
+          <p className="mt-4 text-center text-sm text-muted">
+            Have an invite code? <Link to="/signup" className="text-accent underline">Create an account</Link>
+          </p>
+        )}
 
         <section className="mt-6" aria-labelledby="demo-h">
           <h2 id="demo-h" className="mb-2 text-sm font-medium text-muted">Demo accounts (password: Password123!)</h2>

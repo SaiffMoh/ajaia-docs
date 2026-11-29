@@ -35,3 +35,21 @@ Vite + React 19 + TS strict + Tailwind v4 + react-router + Tiptap v3 (`frontend/
 - `EditorPage` is lazy-loaded; main chunk 280 kB, editor chunk 420 kB.
 - All accessible names from round 1 kept unchanged.
 - Verification: `npm run build` clean. Backend was NOT up on :8200, so screenshots are from the mocked-API run (`docs/screenshots/03-polish-mocked-{light,dark}-*.png`, desktop + mobile), not real ones. Focus trap and avatar/badge behaviour were not driven in a browser test.
+
+## Round 3 - presence + version history (F1)
+- New: `src/hooks/usePresence.ts` (5 s heartbeat while the tab is visible, state "editing" if dirty or typed in last 10 s, DELETE on unmount/pagehide, all errors swallowed), `components/PresenceAvatars.tsx` (max 3 + "+N", aria-label/title "Bob is editing"), `components/UpdatedBar.tsx` ("<name> updated this document" + "Load changes"; only shown when remote version > local, status is Saved and no conflict), `components/HistoryDrawer.tsx` (right drawer, full width under 640px; list with relative time, author and "Current" tag; read-only preview; "Restore this version" for owner/editor; Esc closes, focus trap, focus returns to the History button).
+- Additive edits: `lib/types.ts` (presence/version types), `lib/api.ts` (heartbeat, leavePresence, listVersions, getVersion, restoreVersion), `pages/EditorPage.tsx` (localVersion state, `applyDoc`, header History button aria-label "Version history", mounts), `index.css` (drawer animation).
+- Restore 409 reuses the existing conflict banner (Load latest / Keep mine).
+- Verification: `npx tsc --noEmit` clean; `vite build` to a temp dir passes (dir removed). Not run in a browser or against the backend (told not to run vite); live testing left to the main session.
+- Gaps: presence/versions endpoints are coded to the PLAN contract only; restoring with unsaved local edits discards them (no prompt).
+
+## Round 4 - shared projects UI (F1)
+- New: `pages/ProjectPage.tsx` (`/projects/:id`: inline rename for owner, member avatars + "Members" dialog, project documents, New document / Import file only for owner/editor and sent with project_id, owner-only Delete project with confirm, friendly not-found), `components/Sidebar.tsx` (All documents + Projects with role dot + inline "New project"; becomes a select under 768px), `components/ProjectMembersDialog.tsx` (ShareDialog-style, focus trap, read-only for non-owners), `components/MoveToProject.tsx` (owner-only select, aria-label "Move to project"), `components/DocList.tsx` (Row/Section moved out of DocumentsPage; shared rows show "Editor · via project X" / "Viewer · shared directly").
+- Edited: `DocumentsPage.tsx` (sidebar layout, region names unchanged), `ImportButton` (optional projectId), `lib/api.ts` + `lib/types.ts` (project endpoints/types, `project_id` on create/import, `access_via`/`project` on docs), `main.tsx` route, `EditorPage.tsx` (breadcrumb link + MoveToProject, small additive).
+- Verification: `npx tsc --noEmit` clean, temp-dir vite build passes. Not run in a browser or against the backend (no dev server allowed); main session live-tests.
+- Gaps: after Move to project the local version is only synced when there are no unsaved edits; sidebar project list refreshes on navigation, not on member changes.
+
+## Round 5 - editor chrome
+- Header now one row at >=640px (container 1280px): left = back, project breadcrumb, title (flex-1, min 240px); right = presence, save status, History, AI, Share (primary), More. `MoreMenu` (aria-label "More actions", MoreHorizontal) holds the owner-only Project select (`Move to project`, PUT unchanged), "Download as HTML", "Download as Markdown" and "Toggle theme". `ExportMenu` deleted. 390px: row 1 = back, title, Share, More; row 2 = view-only badge, presence, save status, History, AI.
+- Toolbar kept as buttons (all aria-labels unchanged), widened to the same 1280px container so it should fit one line at 1366; below 1280px it scrolls horizontally with the fade hint (breakpoint moved from 640 to 1280 in index.css). Title input truncates long titles; breadcrumb project name truncates with a title tooltip; presence keeps max 3 + "+N".
+- Verified: tsc clean, temp-dir vite build passes. Not screenshot-tested (no dev server); toolbar single-line fit at 1366 and the 200-char/8-peer/empty-doc cases are by construction only.

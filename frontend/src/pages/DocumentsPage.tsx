@@ -1,51 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { FileText } from "lucide-react";
-import Avatar from "../components/Avatar";
+import { useNavigate } from "react-router-dom";
+import { Row, Section } from "../components/DocList";
+import Sidebar from "../components/Sidebar";
 import AppHeader from "../components/AppHeader";
 import ImportButton from "../components/ImportButton";
-import RoleBadge from "../components/RoleBadge";
 import { api, friendlyError } from "../lib/api";
-import { relativeTime } from "../lib/format";
 import type { DocList, DocSummary } from "../lib/types";
-
-function Row({ doc, shared, onDelete }: { doc: DocSummary; shared: boolean; onDelete?: (d: DocSummary) => void }) {
-  return (
-    <li className="group flex items-center gap-2 border-b border-line last:border-b-0 hover:bg-hover">
-      <Link to={`/documents/${doc.id}`} className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3">
-        <FileText size={20} aria-hidden="true" className="shrink-0 text-muted" />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate font-medium">{doc.title || "Untitled document"}</span>
-          <span className="block truncate text-xs text-muted">
-            {shared ? `${doc.owner.name} · ` : ""}Updated {relativeTime(doc.updated_at)}
-          </span>
-        </span>
-        {shared && <Avatar name={doc.owner.name} size={24} />}
-        {shared && <RoleBadge role={doc.my_role} />}
-      </Link>
-      {onDelete && (
-        <button
-          onClick={() => onDelete(doc)}
-          aria-label={`Delete ${doc.title}`}
-          className="mr-3 rounded-md px-2 py-1 text-sm text-muted opacity-0 transition-opacity duration-150 hover:bg-danger-soft hover:text-danger-text focus-visible:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100"
-        >
-          Delete
-        </button>
-      )}
-    </li>
-  );
-}
-
-function Section({ title, empty, children, count }: { title: string; empty: string; children: React.ReactNode; count: number }) {
-  return (
-    <section className="mb-8" aria-label={title}>
-      <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">{title}</h2>
-      <div className="overflow-hidden rounded-xl border border-line bg-paper">
-        {count === 0 ? <p className="px-4 py-8 text-center text-sm text-muted">{empty}</p> : <ul>{children}</ul>}
-      </div>
-    </section>
-  );
-}
 
 export default function DocumentsPage() {
   const nav = useNavigate();
@@ -74,7 +34,9 @@ export default function DocumentsPage() {
   return (
     <div className="min-h-screen">
       <AppHeader />
-      <main className="mx-auto max-w-4xl px-4 py-8">
+      <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8 md:flex-row md:gap-10">
+      <Sidebar />
+      <main className="min-w-0 flex-1">
         <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
           <h1 className="text-2xl font-semibold tracking-tight">Documents</h1>
           <div className="flex flex-wrap items-start gap-3">
@@ -104,6 +66,7 @@ export default function DocumentsPage() {
           </>
         )}
       </main>
+      </div>
     </div>
   );
 }

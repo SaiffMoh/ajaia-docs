@@ -46,6 +46,36 @@ class Settings(BaseSettings):
     seed_demo: bool = True
     static_dir: str | None = None
 
+    # AI writing assist (P2-C). All optional; no keys -> AI_NOT_CONFIGURED.
+    openrouter_api_key: str | None = None
+    openrouter_model: str = "openrouter/free"  # OpenRouter's free-model router
+    groq_api_key: str | None = None
+    groq_model: str = "openai/gpt-oss-20b"
+    ai_timeout_seconds: float = 20.0
+    ai_rate_limit_per_minute: int = 10
+    ai_max_input_chars: int = 12000
+    ai_daily_limit: int = 300  # global per-process cap per UTC day
+
+    # Invite-code signup (Phase 3b). Empty/unset -> signup disabled.
+    invite_code: str | None = None
+    # In-memory, per-process, per-IP rate limits for the public auth endpoints.
+    login_rate_limit_per_minute: int = 10
+    register_rate_limit_per_10_minutes: int = 5
+
+    @model_validator(mode="before")
+    @classmethod
+    def _blank_ai_env_means_unset(cls, data):
+        # OPENROUTER_API_KEY= (empty) behaves like unset: key -> None, model/limits -> default.
+        if isinstance(data, dict):
+            for key in list(data):
+                if (
+                    key.lower().startswith(("openrouter_", "groq_", "ai_"))
+                    and isinstance(data[key], str)
+                    and not data[key].strip()
+                ):
+                    del data[key]
+        return data
+
     @model_validator(mode="after")
     def _require_strong_secret_in_prod(self) -> "Settings":
         if self.app_env.lower() == "prod" and (

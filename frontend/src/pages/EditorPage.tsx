@@ -1,12 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { EditorContent, useEditor } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
-import Placeholder from "@tiptap/extension-placeholder";
-import ExportMenu from "../components/ExportMenu";
+import { editorExtensions } from "../lib/editorExtensions";
+import EditorFooter from "../components/EditorFooter";
+import HistoryDrawer from "../components/HistoryDrawer";
+import PresenceAvatars from "../components/PresenceAvatars";
+import UpdatedBar from "../components/UpdatedBar";
+import { usePresence } from "../hooks/usePresence";
+import { History } from "lucide-react";
+import AiMenu from "../components/AiMenu";
+import MoreMenu from "../components/MoreMenu";
 import SaveStatus, { type SaveState } from "../components/SaveStatus";
 import ShareDialog from "../components/ShareDialog";
-import ThemeToggle from "../components/ThemeToggle";
+import MoveToProject from "../components/MoveToProject";
 import Toolbar from "../components/Toolbar";
 import { ApiError, api, friendlyError } from "../lib/api";
 import type { Document } from "../lib/types";
@@ -52,6 +58,11 @@ function EditorView({ initial }: { initial: Document }) {
   const [conflict, setConflict] = useState<Document | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const shareBtn = useRef<HTMLButtonElement>(null);
+  const historyBtn = useRef<HTMLButtonElement>(null);
+  const [project, setProject] = useState(initial.project ?? null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [localVersion, setLocalVersion] = useState(initial.version);
+  const [loadingChanges, setLoadingChanges] = useState(false);
 
   const versionRef = useRef(initial.version);
   const inFlight = useRef(false);
@@ -84,6 +95,7 @@ function EditorView({ initial }: { initial: Document }) {
         ...(sendTitle ? { title: t } : {}),
       });
       versionRef.current = d.version;
+      setLocalVersion(d.version);
       inFlight.current = false;
       if (contentDirty.current || titleDirty.current) void flush(); // edits arrived mid-flight: send latest
       else setSave("saved");
@@ -109,7 +121,7 @@ function EditorView({ initial }: { initial: Document }) {
   }, [canEdit, flush]);
 
   const editor = useEditor({
-    extensions: [StarterKit, Placeholder.configure({ placeholder: "Start writing…" })],
+    extensions: editorExtensions,
     content: initial.content_html,
     editable: canEdit,
     editorProps: { attributes: { "aria-label": "Document body", role: "textbox" } },
@@ -148,6 +160,7 @@ function EditorView({ initial }: { initial: Document }) {
     if (!c || !editor) return;
     editor.commands.setContent(c.content_html, { emitUpdate: false });
     versionRef.current = c.version;
+    setLocalVersion(c.version);
     latestHtml.current = c.content_html;
     latestTitle.current = c.title;
     setTitle(c.title);
@@ -161,6 +174,7 @@ function EditorView({ initial }: { initial: Document }) {
     const c = conflictRef.current;
     if (!c) return;
     versionRef.current = c.version;
+    setLocalVersion(c.version);
     conflictRef.current = null;
     setConflict(null);
     contentDirty.current = true;
@@ -169,34 +183,98 @@ function EditorView({ initial }: { initial: Document }) {
 
   const retry = () => void flush();
 
+  const presence = usePresence(initial.id, state !== "saved", localVersion);
+
+  /** Replace editor state with a server document (remote changes, restore). */
+  function applyDoc(d: Document) {
+    if (!editor) return;
+    window.clearTimeout(timer.current);
+    editor.commands.setContent(d.content_html, { emitUpdate: false });
+    versionRef.current = d.version;
+    setLocalVersion(d.version);
+    latestHtml.current = d.content_html;
+    latestTitle.current = d.title;
+    setTitle(d.title);
+    contentDirty.current = false;
+    titleDirty.current = false;
+    conflictRef.current = null;
+    setConflict(null);
+    setSave("saved");
+    presence.clearRemote();
+  }
+  async function loadChanges() {
+    setLoadingChanges(true);
+    try { applyDoc(await api.getDoc(initial.id)); } catch { /* keep the bar; user can retry */ } finally { setLoadingChanges(false); }
+  }
+  function conflictFrom(c: Document) {
+    conflictRef.current = c;
+    setConflict(c);
+    setSave("conflict");
+  }
+
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-10 border-b border-line bg-paper">
-        <div className="mx-auto flex max-w-[816px] flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2">
-          <Link to="/" className="rounded-md px-2 py-1 text-sm text-muted hover:bg-hover" aria-label="Back to documents">← Documents</Link>
-          <input
-            aria-label="Document title"
-            value={title}
-            readOnly={!canEdit}
-            maxLength={200}
-            onChange={(e) => setTitle(e.target.value)}
-            onBlur={() => canEdit && commitTitle()}
-            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); (e.target as HTMLInputElement).blur(); } }}
-            className="min-w-0 flex-1 basis-40 rounded-md border border-transparent bg-transparent px-2 py-1 text-lg font-medium hover:border-line focus:border-accent focus:bg-paper"
-          />
-          {!canEdit && <span className="rounded-full bg-warning-soft px-2.5 py-1 text-xs font-medium text-warning-text">View only</span>}
-          <SaveStatus state={canEdit ? state : "saved"} onRetry={retry} />
-          {!isOwner && <span className="text-sm text-muted">Shared by {initial.owner.name}</span>}
-          <ExportMenu title={title} getHtml={() => editor?.getHTML() ?? latestHtml.current} />
-          <ThemeToggle />
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 sm:flex-nowrap sm:gap-x-3 sm:px-4">
+          <Link to="/" className="order-1 shrink-0 rounded-md px-2 py-1 text-sm text-muted hover:bg-hover" aria-label="Back to documents" title="Back to documents">
+            <span aria-hidden="true">←</span><span className="hidden sm:inline"> Documents</span>
+          </Link>
+          <div className="order-2 flex min-w-0 flex-1 items-center sm:min-w-[240px]">
+            {project && (
+              <Link to={`/projects/${project.id}`} className="max-w-[7rem] shrink-0 truncate rounded-md px-1.5 py-1 text-sm text-muted hover:bg-hover hover:text-ink sm:max-w-[12rem]" title={`Project: ${project.name}`}>
+                {project.name}
+                <span aria-hidden="true" className="ml-1.5 text-line">/</span>
+              </Link>
+            )}
+            <input
+              aria-label="Document title"
+              value={title}
+              readOnly={!canEdit}
+              maxLength={200}
+              title={title}
+              onChange={(e) => setTitle(e.target.value)}
+              onBlur={() => canEdit && commitTitle()}
+              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); (e.target as HTMLInputElement).blur(); } }}
+              className="min-w-0 flex-1 truncate rounded-md border border-transparent bg-transparent px-2 py-1 text-lg font-medium hover:border-line focus:border-accent focus:bg-paper"
+            />
+          </div>
+          <div className="order-5 flex basis-full items-center justify-between gap-2 sm:order-3 sm:basis-auto sm:justify-end sm:gap-3">
+            {!canEdit && <span className="shrink-0 rounded-full bg-warning-soft px-2.5 py-1 text-xs font-medium text-warning-text">View only</span>}
+            {!isOwner && <span className="hidden max-w-[9rem] truncate text-sm text-muted lg:inline" title={`Shared by ${initial.owner.name}`}>Shared by {initial.owner.name}</span>}
+            <PresenceAvatars others={presence.others} />
+            <SaveStatus state={canEdit ? state : "saved"} onRetry={retry} />
+            <span className="flex items-center gap-1">
+              <button
+                ref={historyBtn}
+                onClick={() => setHistoryOpen(true)}
+                aria-label="Version history"
+                title="Version history"
+                className="grid h-8 w-8 place-items-center rounded-md text-muted hover:bg-hover hover:text-ink"
+              >
+                <History size={17} aria-hidden="true" />
+              </button>
+              <AiMenu editor={editor} docId={initial.id} role={initial.my_role} />
+            </span>
+          </div>
           {isOwner && (
-            <button ref={shareBtn} onClick={() => setShareOpen(true)} className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-ink hover:opacity-90">
+            <button ref={shareBtn} onClick={() => setShareOpen(true)} className="order-3 shrink-0 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-ink hover:opacity-90 sm:order-4">
               Share
             </button>
           )}
+          <div className="order-4 shrink-0 sm:order-5">
+            <MoreMenu title={title} getHtml={() => editor?.getHTML() ?? latestHtml.current}>
+              {isOwner && (
+                <MoveToProject
+                  docId={initial.id}
+                  current={project}
+                  onMoved={(d) => { setProject(d.project ?? null); if (!contentDirty.current && !titleDirty.current && !inFlight.current) { versionRef.current = d.version; setLocalVersion(d.version); } }}
+                />
+              )}
+            </MoreMenu>
+          </div>
         </div>
         {canEdit && editor && (
-          <div className="mx-auto max-w-[816px] px-4 pb-2">
+          <div className="mx-auto max-w-[1280px] px-3 pb-2 sm:px-4">
             <Toolbar editor={editor} />
           </div>
         )}
@@ -212,12 +290,28 @@ function EditorView({ initial }: { initial: Document }) {
         </div>
       )}
 
+      {presence.remote && !conflict && state === "saved" && (
+        <UpdatedBar name={presence.remote.updatedBy?.name ?? null} busy={loadingChanges} onLoad={() => void loadChanges()} />
+      )}
+
       <main className="px-2 py-6 sm:px-4 sm:py-8">
         <div className="paper mx-auto max-w-[816px] rounded-md border border-line bg-paper px-5 py-8 sm:px-16 sm:py-14">
           <EditorContent editor={editor} />
         </div>
+        <EditorFooter editor={editor} />
       </main>
 
+      {historyOpen && (
+        <HistoryDrawer
+          docId={initial.id}
+          canRestore={canEdit}
+          currentVersion={() => versionRef.current}
+          hasUnsaved={() => stateRef.current !== "saved"}
+          onClose={() => { setHistoryOpen(false); requestAnimationFrame(() => historyBtn.current?.focus()); }}
+          onRestored={applyDoc}
+          onConflict={conflictFrom}
+        />
+      )}
       {shareOpen && <ShareDialog docId={initial.id} onClose={() => { setShareOpen(false); requestAnimationFrame(() => shareBtn.current?.focus()); }} />}
     </div>
   );

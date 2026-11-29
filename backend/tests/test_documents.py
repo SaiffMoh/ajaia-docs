@@ -51,9 +51,9 @@ async def test_only_owner_can_delete(client, alice, bob):
 async def test_shared_doc_appears_in_recipient_shared_not_owned(client, bob):
     lists = (await client.get("/api/documents", headers=bob)).json()
     assert lists["owned"] == []
-    assert [(d["title"], d["my_role"], d["owner"]["email"]) for d in lists["shared"]] == [
-        (WELCOME, "editor", "alice@ajaia.test")
-    ]
+    shared = {d["title"]: (d["my_role"], d["access_via"], d["owner"]["email"]) for d in lists["shared"]}
+    assert shared[WELCOME] == ("editor", "share", "alice@ajaia.test")
+    assert shared["Launch checklist"] == ("editor", "project", "alice@ajaia.test")
 
 
 async def test_lists_sorted_by_updated_at_desc(client, alice):

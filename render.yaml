@@ -15,5 +15,15 @@ services:
         generateValue: true
       - key: APP_ENV
         value: prod # refuses to start with a missing/weak JWT_SECRET
+      - key: INVITE_CODE
+        value: ajaia-review-2026 # enables invite-gated signup; remove to disable
+      - key: OPENROUTER_API_KEY
+        sync: false # optional: AI assist (free models)
+      - key: OPENROUTER_MODEL
+        value: openrouter/free
+      - key: GROQ_API_KEY
+        sync: false # optional: AI assist fallback
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
       - key: SEED_DEMO
         value: "true"
