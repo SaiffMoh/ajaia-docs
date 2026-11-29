@@ -1,5 +1,7 @@
 # Ajaia Docs
 
+[![CI](https://github.com/SaiffMoh/ajaia-docs/actions/workflows/ci.yml/badge.svg)](https://github.com/SaiffMoh/ajaia-docs/actions/workflows/ci.yml)
+
 A lightweight collaborative document editor: write rich-text documents, import files, and share them with teammates as **viewers** or **editors**.
 
 **Live app:** _LIVE_URL_ (free hosting: the first request after 15 idle minutes can take ~1 minute while the server wakes up)
