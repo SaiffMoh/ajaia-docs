@@ -6,7 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 MAX_TITLE_LENGTH = 200
 MAX_CONTENT_BYTES = 1 * 1024 * 1024
-MAX_UPLOAD_BYTES = 5 * 1024 * 1024
+MAX_UPLOAD_BYTES = 4 * 1024 * 1024  # Vercel caps request bodies at 4.5 MB
 DEFAULT_TITLE = "Untitled document"
 
 MAX_DOCX_UNCOMPRESSED_BYTES = 50 * 1024 * 1024

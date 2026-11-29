@@ -81,7 +81,7 @@ Real-time co-editing (CRDTs) is the long-term answer, but these four layers make
 - **No keys set:** the feature reports "not configured" and hides itself.
 
 **5. Import converts files into documents.**
-`.txt`, `.md` and `.docx` (up to 5 MB) become editable documents. I chose this over stored attachments because it is more useful in an editor and free hosting has no persistent disk. Hardening found in review:
+`.txt`, `.md` and `.docx` (up to 4 MB) become editable documents. I chose this over stored attachments because it is more useful in an editor and free hosting has no persistent disk. Hardening found in review:
 - Content-Length is checked before the body is parsed.
 - `.docx` uncompressed size is capped (zip bombs).
 - Conversion runs off the event loop.

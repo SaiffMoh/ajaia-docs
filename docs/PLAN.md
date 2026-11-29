@@ -10,7 +10,7 @@ A small team editor: sign in as a seeded user, write rich-text documents, import
 | P0 | Create, rename, edit, delete (owner), reopen documents |
 | P0 | Tiptap editor: bold, italic, underline, H1–H3, bullet + numbered lists, undo/redo |
 | P0 | Autosave (debounced ~1s) with save status and **409 conflict handling** |
-| P0 | Import `.txt`, `.md`, `.docx` (≤ 5 MB) → new editable document |
+| P0 | Import `.txt`, `.md`, `.docx` (≤ 4 MB) → new editable document |
 | P0 | Share by email with role `viewer`/`editor`; owner can change/revoke; viewers get read-only editor |
 | P0 | Lists: "My documents" and "Shared with me" (with owner + role badge) |
 | P0 | Server-side HTML sanitization, error envelope, tests, deploy |

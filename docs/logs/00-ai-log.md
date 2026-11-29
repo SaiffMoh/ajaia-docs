@@ -64,3 +64,10 @@ The reviewer found real issues in code another Opus agent wrote and that passed 
   Nits taken: case-insensitive prompt delimiters + a global daily AI cap (B2), font-family rebuilt from parsed names, merged-cell colwidth, seed no longer re-adds removed members.
 - Live AI check: exactly one call per provider (OpenRouter via the full API path, Groq direct). Both OK.
 - Visual review of real screenshots: header overflow (Share wraps, title truncated, 8 controls in one row) → sent a layout pass using the impeccable + break-ui skills with a concrete target hierarchy.
+
+## 18:05–18:20 Final verification, docs, CI fix
+- B1 hit the account's weekly model limit mid-task. Verified its saved work myself (code + tests present), full suite on a clean DB: 159 passed.
+- Added a signup e2e journey. First full e2e run: 2 failures were the new login rate limit (10/min/IP) correctly blocking the test suite → e2e API runs with raised limits via env; production defaults unchanged. Re-run: 8/8.
+- Secret scan before push: one regex hit was a placeholder key in a test; checked every tracked file against the real AI keys and the Neon password: none present.
+- CI caught what local runs couldn't: `npm ci` on Linux failed because the Windows npm dropped an optional peer from the lockfile after agents added packages. Regenerated the lockfile inside a Linux container, verified `npm ci` + Docker build, smoke-tested the image against Neon (migrations 0002/0003 applied), and documented the gotcha in CLAUDE.md.
+- Docs pass: README, ARCHITECTURE, AI_WORKFLOW, SUBMISSION, tech-debt rewritten to match what shipped and was verified.

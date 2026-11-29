@@ -24,7 +24,7 @@ The login page has one-click buttons for each account. New accounts: **Create ac
 - Export to Markdown or HTML. Light and dark theme.
 
 **Files**
-- Import `.txt`, `.md` or `.docx` (up to 5 MB) as a new editable document, keeping headings, lists and emphasis. Other types are rejected with a clear message.
+- Import `.txt`, `.md` or `.docx` (up to 4 MB) as a new editable document, keeping headings, lists and emphasis. Other types are rejected with a clear message.
 
 **Sharing and projects**
 - Share a document by email or teammate picker as Viewer or Editor; change or revoke access.

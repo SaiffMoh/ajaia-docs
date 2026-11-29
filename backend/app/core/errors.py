@@ -45,7 +45,7 @@ class ContentTooLarge(AppError):
 
 
 class FileTooLarge(AppError):
-    status_code, code, message = 413, "FILE_TOO_LARGE", "File is larger than 5 MB"
+    status_code, code, message = 413, "FILE_TOO_LARGE", "File is larger than 4 MB"
 
 
 class UnsupportedFileType(AppError):

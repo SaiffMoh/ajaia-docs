@@ -39,7 +39,7 @@ export default function ImportButton({ onImported, projectId }: { onImported: (d
       >
         {busy ? "Importing…" : "Import file"}
       </button>
-      <span className="text-xs text-muted">Supported: .txt, .md, .docx up to 5 MB</span>
+      <span className="text-xs text-muted">Supported: .txt, .md, .docx up to 4 MB</span>
       {error && <p role="alert" className="max-w-xs rounded-md bg-danger-soft px-3 py-2 text-sm text-danger-text">{error}</p>}
     </div>
   );

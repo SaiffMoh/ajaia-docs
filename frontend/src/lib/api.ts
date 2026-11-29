@@ -106,7 +106,7 @@ export function friendlyError(e: unknown): string {
   if (!(e instanceof ApiError)) return "Something went wrong. Please try again.";
   switch (e.code) {
     case "UNSUPPORTED_FILE_TYPE": return "That file type isn't supported. Use .txt, .md or .docx.";
-    case "FILE_TOO_LARGE": return "That file is larger than 5 MB.";
+    case "FILE_TOO_LARGE": return "That file is larger than 4 MB.";
     case "EMPTY_FILE": return "That file is empty.";
     case "IMPORT_FAILED": return "We couldn't read that file. It may be corrupted.";
     case "USER_NOT_FOUND": return "No user with that email address.";
@@ -127,7 +127,7 @@ export function friendlyError(e: unknown): string {
     }
     default:
       if (e.status === 415) return "That file type isn't supported. Use .txt, .md or .docx.";
-      if (e.status === 413) return "That file is larger than 5 MB.";
+      if (e.status === 413) return "That file is larger than 4 MB.";
       return e.message || "Something went wrong.";
   }
 }

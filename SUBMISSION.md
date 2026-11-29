@@ -44,7 +44,7 @@ All verified by 159 backend tests, 8 Playwright journeys against the real stack,
 
 - **Documents:** create, rename, edit, autosave, reopen, delete (owner), with formatting preserved after reload.
 - **Rich text:** bold, italic, underline, H1–H3, bullet/numbered/check lists, quote, code block, divider, links, highlight, alignment, 4 fonts, sizes, tables, word count.
-- **Import:** `.txt`, `.md`, `.docx` (≤ 5 MB) → new editable document. Other types rejected with a clear message.
+- **Import:** `.txt`, `.md`, `.docx` (≤ 4 MB) → new editable document. Other types rejected with a clear message.
 - **Sharing:** owner shares as Viewer or Editor, changes or revokes access. "My documents" vs "Shared with me", and every row shows *how* you have access.
 - **Projects:** shared folders. Members inherit access to every document inside (highest role wins). The project owner can remove documents.
 - **Persistence:** Postgres. Refresh-safe, formatting kept, sharing demonstrable with the seeded accounts.
