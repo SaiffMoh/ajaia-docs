@@ -1,0 +1,19 @@
+name: Keep demo awake
+
+# Free container hosts put idle apps to sleep. A health ping every 10 minutes keeps the
+# reviewer demo responsive. It only calls /api/health (no database writes, no AI calls).
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping demo deployments
+        run: |
+          for url in https://ajaiadocs-paapo1lb.back4.app/api/health https://ajaia-docs-pink-theta.vercel.app/api/health; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" -m 90 "$url" || true)
+            echo "$url -> $code"
+          done

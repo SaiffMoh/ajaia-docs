@@ -65,6 +65,8 @@ This is the setup I use on client projects:
   - an npm lockfile vs Docker Node version mismatch
   - e2e failures that turned out to be the new login rate limit doing its job, solved with test-only env overrides; production limits unchanged
 
+- **Deployment under changing free tiers.** Render asked for a card, and Hugging Face moved Docker and Python Spaces behind a paid plan. I rejected faking a GPU function to squeeze onto Hugging Face's free GPU tier. The same Dockerfile went live on Back4app with zero code changes, plus a Vercel serverless variant (NullPool, 4 MB upload cap). Every package was tested locally before pushing: the Space bundle, Hugging Face's exact dependency resolution with all 159 tests on those versions, and the Vercel entry point against Neon. Details in [ADR-0001](docs/decisions/0001-single-image-render-neon.md).
+
 **Incidents, reported honestly:**
 - An agent made ~9 live AI calls before my "minimal calls" instruction reached it. After that: mocked HTTP for every test, one live call per provider.
 - One agent hit the account's weekly model limit mid-task. I checked its saved work by reading the code and re-running the suite; all three fixes and their tests were present.

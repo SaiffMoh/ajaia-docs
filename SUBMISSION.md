@@ -6,11 +6,11 @@
 
 | What | Where |
 |---|---|
-| Live app | _LIVE_URL_ |
+| Live app | https://ajaiadocs-paapo1lb.back4.app |
 | Source code | https://github.com/SaiffMoh/ajaia-docs (also in this Drive folder) |
 | Walkthrough video | see `VIDEO_URL.txt` |
 
-The app runs on free hosting: the first request after 15 idle minutes can take about a minute while the server wakes up.
+The app runs on free hosting. A scheduled health ping keeps it awake; if it was idle, the first request can take a few seconds.
 
 ## Test accounts
 

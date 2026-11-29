@@ -8,7 +8,7 @@ A lightweight collaborative document editor (Google-Docs-inspired) built as a 4-
 ## Stack
 - **Backend** (`backend/`): Python 3.12, FastAPI, SQLAlchemy 2 async (asyncpg), Alembic, Pydantic v2, PyJWT, bcrypt, nh3, mammoth, markdown. `uv` for deps, pytest + httpx.
 - **Frontend** (`frontend/`): React 19 + Vite + TypeScript strict, Tailwind v4, React Router, Tiptap v3 (StarterKit includes underline).
-- **Deploy:** one Docker image (Vite build served by FastAPI, SPA fallback). Render free web service + Neon free Postgres ([ADR-0001](docs/decisions/0001-single-image-render-neon.md)).
+- **Deploy:** one Docker image (Vite build served by FastAPI, SPA fallback). Back4app (Docker) and Vercel (serverless), Neon free Postgres ([ADR-0001](docs/decisions/0001-single-image-render-neon.md)).
 
 ## Ports (dev)
 The machine runs other projects on the default ports, so this project uses its own.

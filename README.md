@@ -4,7 +4,7 @@
 
 A lightweight collaborative document editor: write rich-text documents, import files, share them with teammates as **viewers** or **editors**, group them in shared **projects**, and see who else is in the document.
 
-**Live app:** _LIVE_URL_ (free hosting: the first request after 15 idle minutes can take ~1 minute while the server wakes up)
+**Live app:** https://ajaiadocs-paapo1lb.back4.app  (free container hosting; a scheduled health ping keeps it awake, but if it was idle the first request can take a few seconds)
 
 | Demo account | Password | Set up to show |
 |---|---|---|
