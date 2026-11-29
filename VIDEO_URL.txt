@@ -1,1 +1,4 @@
-Walkthrough video: _VIDEO_URL_
+Walkthrough video (3-5 min): https://drive.google.com/file/d/1HGQnUrTMrA6YsOONFNNcn8WEcEC1qu6Y/view?usp=sharing
+
+The video focuses on the product. The AI workflow and the codebase tour are written up in
+AI_WORKFLOW.md, ARCHITECTURE.md and docs/logs/ (audit files, AI log).

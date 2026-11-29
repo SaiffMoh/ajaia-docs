@@ -9,9 +9,15 @@
 | Live app | https://ajaia-docs-pink-theta.vercel.app (primary, always on) |
 | Backup deployment | https://ajaiadocs-paapo1lb.back4.app (same Docker image; may take a few seconds to wake) |
 | Source code | https://github.com/SaiffMoh/ajaia-docs (also in this Drive folder) |
-| Walkthrough video | see `VIDEO_URL.txt` |
+| Walkthrough video | https://drive.google.com/file/d/1HGQnUrTMrA6YsOONFNNcn8WEcEC1qu6Y/view?usp=sharing (also in `VIDEO_URL.txt`) |
 
 Both deployments use the same Neon database, so accounts and documents are identical on either URL.
+
+**About the video:** it focuses on the product and key decisions; there wasn't room in five minutes for a full tour of the AI workflow. That part is documented in detail:
+- [AI_WORKFLOW.md](AI_WORKFLOW.md): tools, how agents were organised, what was accepted, changed or rejected, how it was verified
+- [docs/logs/00-ai-log.md](docs/logs/00-ai-log.md): the timeline as it happened
+- [docs/logs/03-integration-audit.md](docs/logs/03-integration-audit.md) and [08-phase2-3-audit.md](docs/logs/08-phase2-3-audit.md): audit files with findings and verdicts
+- [CLAUDE.md](CLAUDE.md) and [docs/PLAN.md](docs/PLAN.md): the rules and contracts the agents worked from
 
 ## Test accounts
 
