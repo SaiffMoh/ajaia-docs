@@ -1,7 +1,7 @@
 # One image: build the SPA, then serve it from FastAPI next to the API (same origin, no CORS).
 
 # ---- 1. Frontend build ----
-FROM node:22-alpine AS web
+FROM node:24-alpine AS web
 WORKDIR /web
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
