@@ -2,29 +2,51 @@
 
 [![CI](https://github.com/SaiffMoh/ajaia-docs/actions/workflows/ci.yml/badge.svg)](https://github.com/SaiffMoh/ajaia-docs/actions/workflows/ci.yml)
 
-A lightweight collaborative document editor: write rich-text documents, import files, and share them with teammates as **viewers** or **editors**.
+A lightweight collaborative document editor: write rich-text documents, import files, share them with teammates as **viewers** or **editors**, group them in shared **projects**, and see who else is in the document.
 
 **Live app:** _LIVE_URL_ (free hosting: the first request after 15 idle minutes can take ~1 minute while the server wakes up)
 
-| Demo account | Password | What to try |
+| Demo account | Password | Set up to show |
 |---|---|---|
-| `alice@ajaia.test` | `Password123!` | Owns the seeded documents. Create, format, import, share. |
-| `bob@ajaia.test` | `Password123!` | Has **editor** access to "Welcome to Ajaia Docs". |
-| `carol@ajaia.test` | `Password123!` | Has **viewer** access to "Q3 Planning notes" (read-only). |
+| `alice@ajaia.test` | `Password123!` | Owns the demo documents and the "Product launch" project |
+| `bob@ajaia.test` | `Password123!` | **Editor** of "Welcome to Ajaia Docs" (direct share) and of "Product launch" (project) |
+| `carol@ajaia.test` | `Password123!` | **Viewer** of "Q3 Planning notes" (direct share) and of "Product launch" (project) |
 
-The login page has one-click buttons for each account.
+The login page has one-click buttons for each account. New accounts: **Create account** with invite code `ajaia-review-2026`.
+
+![Editor](docs/screenshots/editor-light-desktop.png)
 
 ## What works
 
-- **Documents:** create, rename (click the title), edit, delete (owner only), reopen. Autosaves about 1 second after you stop typing.
-- **Rich text:** bold, italic, underline, H1–H3, bullet and numbered lists, undo/redo, keyboard shortcuts.
-- **File import:** `.txt`, `.md` and `.docx` up to 5 MB become a new editable document, keeping headings, lists and emphasis. Other types are rejected with a clear message.
-- **Sharing:** the owner shares by email or by picking a teammate, as Viewer or Editor, and can change or revoke access. The home page separates **My documents** and **Shared with me** (with owner and role badge). Viewers get a read-only editor.
-- **Never losing work:** if two people save the same version, the second save gets a conflict instead of silently overwriting. The editor offers **Load latest** or **Keep mine**.
-- **Safety:** all stored HTML is sanitized on the server against an allowlist (on save and on import). People without access get "not found", so document IDs can't be probed.
-- **Extras:** export to Markdown or HTML, light and dark theme.
+**Documents and editing**
+- Create, rename (click the title), edit, delete (owner only), reopen. Autosaves about 1 second after you stop typing.
+- Rich text: bold, italic, underline, H1–H3, bullet / numbered / check lists, quote, code block, divider, links, highlight, text alignment, 4 font families, font sizes, tables, undo/redo, keyboard shortcuts, word and character count.
+- Export to Markdown or HTML. Light and dark theme.
 
-Deliberately not built (see [ARCHITECTURE.md](ARCHITECTURE.md#what-i-cut-and-why)): real-time co-editing, comments, file attachments, signup.
+**Files**
+- Import `.txt`, `.md` or `.docx` (up to 5 MB) as a new editable document, keeping headings, lists and emphasis. Other types are rejected with a clear message.
+
+**Sharing and projects**
+- Share a document by email or teammate picker as Viewer or Editor; change or revoke access.
+- **Projects:** a shared folder. Members (viewer/editor) get access to every document inside. A person's role is the highest of: owner, direct share, project role. Every document shows *how* you have access ("Editor · via project Product launch", "Viewer · shared directly").
+- Home page separates **My documents** and **Shared with me**; projects in the sidebar.
+
+**Never losing work**
+- Two people saving the same version: the second gets a conflict, not a silent overwrite. The editor offers **Load latest** or **Keep mine**.
+- **Presence:** avatars of who else has the document open, and whether they are editing.
+- **Live updates:** when someone else saves and you have no unsaved changes, a bar offers "Bob updated this document · Load changes".
+- **Version history:** browse earlier versions, preview, restore. A restore is itself a new version, so it can be undone.
+
+**AI assist** (optional, free models)
+- Summarize, improve selection, make shorter, continue writing. Results appear in a panel with Insert / Replace / Copy.
+- OpenRouter first, Groq as fallback. If both are out of credits or rate-limited, the menu says AI is unavailable and the editor keeps working.
+
+**Safety**
+- All stored HTML is sanitized on the server against an allowlist (save, import, restore and AI output); inline styles are limited to alignment, font family and size, each value checked against a fixed list.
+- People without access get "not found", so document IDs can't be probed. Viewers can't write, even by calling the API directly.
+- Invite-gated signup, login and signup rate limits, AI per-user and daily caps.
+
+**Deliberately not built:** real-time co-editing (CRDT), comments, file attachments, email verification. See [ARCHITECTURE.md](ARCHITECTURE.md#what-i-cut-and-why).
 
 ## Run locally
 
@@ -33,37 +55,39 @@ Deliberately not built (see [ARCHITECTURE.md](ARCHITECTURE.md#what-i-cut-and-why
 docker compose up --build
 # open http://localhost:8200
 ```
-Postgres starts, the app container migrates the database, seeds the demo accounts and serves the app.
+Postgres starts; the app container migrates the database, seeds the demo accounts and serves the app.
 
 **Option B: dev mode (hot reload)**
 
 Prerequisites: Docker, Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 24.
 ```bash
-docker compose up -d db                      # Postgres on localhost:5462
+docker compose up -d db                            # Postgres on localhost:5462
 
 cd backend
-cp .env.example .env
+cp .env.example .env                               # optionally add AI keys + INVITE_CODE
 uv sync
 uv run alembic upgrade head
 uv run uvicorn app.main:app --reload --port 8200   # API + seed, docs at /api/docs
 
 cd ../frontend
 npm install
-npm run dev                                  # http://localhost:5280 (proxies /api to :8200)
+npm run dev                                        # http://localhost:5280 (proxies /api to :8200)
 ```
 
 ## Tests
 
 ```bash
-cd backend && uv run pytest -q        # 46 tests, real Postgres (ajaia_test DB), schema built by Alembic
+cd backend && uv run pytest -q     # 159 tests, real Postgres (ajaia_test DB), schema built by Alembic
 
-cd e2e && npm install
-npx playwright install chromium       # first time only
-npx playwright test                   # full user journey against the running app (no mocks)
+# E2E: start the API with raised login limits (the suite signs in many times a minute), plus Vite
+cd backend && LOGIN_RATE_LIMIT_PER_MINUTE=1000 REGISTER_RATE_LIMIT_PER_10_MINUTES=1000 uv run uvicorn app.main:app --port 8200
+cd frontend && npm run dev
+cd e2e && npm install && npx playwright install chromium && npx playwright test
 ```
 
-- **Backend tests** cover access rules (stranger 404, viewer 403, only owners share/delete), version conflicts, sanitization (`<script>`, event handlers, `javascript:`/`data:` links, iframes), imports (md/docx/txt, wrong type, too large, empty, zip bomb), auth (bad token, missing `exp`, prod secret check).
-- **E2E test** (`e2e/tests/core-flow.spec.ts`): Alice creates and formats a doc, renames it, reloads to check persistence, shares with Bob (editor) and Carol (viewer); Bob finds it under "Shared with me" and edits; Carol sees the edit read-only; Carol imports a Markdown file.
+- **Backend (159):** access rules (stranger 404, viewer 403, project inheritance, highest role wins, removed member 404), version conflicts, history (coalescing, restore, 50 cap, foreign version 404), presence, projects, sanitization attack vectors, imports (wrong type, too large, empty, zip bomb), AI (provider fallback, unhealthy marker, rate/daily limits, no secrets in errors, output sanitized; HTTP mocked), signup and rate limits, auth.
+- **E2E (8, real stack, no mocks):** core flow (create → format → rename → reload → share → editor edits → viewer read-only → import); two browsers (presence → "updated" bar → history restore); project membership inheritance; invite signup; screenshot runs in light/dark × desktop/mobile.
+- **CI:** GitHub Actions runs the backend suite on Postgres, the frontend build and the Docker build on every push.
 
 ## Deploy
 
@@ -71,7 +95,7 @@ One Docker image serves both the API and the built frontend. It runs on a Render
 
 1. Create a Neon project and copy the connection string.
 2. On Render: **New → Blueprint**, select this repo (`render.yaml` is picked up).
-3. Paste the Neon string as `DATABASE_URL`. `JWT_SECRET` is generated, `APP_ENV=prod` refuses to start without a strong secret.
+3. Paste the Neon string as `DATABASE_URL`, and optionally `OPENROUTER_API_KEY` / `GROQ_API_KEY`. `JWT_SECRET` is generated; `APP_ENV=prod` refuses to start without a strong secret.
 
 On start the container runs `alembic upgrade head`, seeds the demo data and starts the server.
 
@@ -80,8 +104,8 @@ On start the container runs `alembic upgrade head`, seeds the demo data and star
 ```
 backend/    FastAPI app (routers → services → crud → models), Alembic, pytest
 frontend/   React + Vite + TypeScript + Tailwind + Tiptap
-e2e/        Playwright journey test against the real stack
-docs/       plan, ADRs, tech debt, build and audit logs, screenshots
+e2e/        Playwright journeys against the real stack
+docs/       plan + contracts, ADRs, tech debt, build/audit/AI logs, screenshots
 ```
 
 ## Documents in this submission

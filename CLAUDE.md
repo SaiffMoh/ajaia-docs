@@ -20,14 +20,20 @@ The machine runs other projects on the default ports, so this project uses its o
 | Vite dev | http://localhost:5280 (proxies `/api` → 8200) |
 
 ## Demo logins
-`alice@`, `bob@`, `carol@ajaia.test`, password `Password123!`. Seeded only when `SEED_DEMO=true`.
+`alice@`, `bob@`, `carol@ajaia.test`, password `Password123!`. Seeded only when `SEED_DEMO=true`. Signup needs `INVITE_CODE` (local: `ajaia-review-2026`).
+
+## Optional env
+AI assist: `OPENROUTER_API_KEY`, `GROQ_API_KEY` (+ `*_MODEL`, `AI_*` limits). Keys live only in `backend/.env` (git-ignored) and Render env. Live AI calls in development: one per provider, everything else uses the mocked transport.
 
 ## Commands
 ```
 docker compose up -d db                               # postgres (+ ajaia_test)
 cd backend && uv sync && uv run alembic upgrade head  # migrate
 cd backend && uv run uvicorn app.main:app --reload --port 8200
-cd backend && uv run pytest -q                        # tests (uses ajaia_test)
+cd backend && uv run pytest -q                        # tests (uses ajaia_test; set TEST_DATABASE_URL for a private DB when agents run in parallel)
+# e2e needs raised auth limits (the suite signs in many times a minute):
+cd backend && LOGIN_RATE_LIMIT_PER_MINUTE=1000 REGISTER_RATE_LIMIT_PER_10_MINUTES=1000 uv run uvicorn app.main:app --port 8200
+cd e2e && npx playwright test                         # 8 journeys against the real stack (API :8200 + Vite :5280)
 cd frontend && npm install && npm run dev             # http://localhost:5280
 cd frontend && npm run build && npx tsc --noEmit
 docker compose up --build                             # full stack in one image on :8200
